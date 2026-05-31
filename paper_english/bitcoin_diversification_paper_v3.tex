@@ -1,0 +1,1591 @@
+% =============================================================================
+% Bitcoin as Return Sleeve, Not Diversifier
+% Complete manuscript with empirical results
+% =============================================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ─────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\geometry{margin=1in}
+\doublespacing
+
+\newtheorem{hypothesis}{Hypothesis}
+
+\sisetup{
+  round-mode=places,
+  round-precision=2,
+  group-separator={,},
+  output-decimal-marker={.},
+}
+
+\begin{document}
+
+% =============================================================================
+%  TITLE PAGE
+% =============================================================================
+\title{Bitcoin as Return Sleeve, Not Diversifier:\\
+On the Instability and Model-Dependence of\\
+Cryptocurrency Diversification Benefits}
+
+\author{
+  Demir Bekti\'{c}$^{1,2,*}$
+  \and
+  Boyan Davidov$^{2,3}$
+  \and
+  Piotr Kitowski$^{2}$
+}
+\date{April 2026}
+\maketitle
+
+\vspace{-1em}
+\noindent
+{\small
+$^{1}$International University of Monaco, Le Stella, Monaco\\
+$^{2}$Commerzbank AG, Kaiserplatz, Frankfurt am Main, Germany\\
+$^{3}$Sofia University ``St.\ Kliment Ohridski,'' Sofia, Bulgaria\\[6pt]
+\textbf{Correspondence}\\
+Demir Bekti\'{c}, International University of Monaco, Monaco.\\
+Email: \href{mailto:dbektic@monaco.edu}{dbektic@monaco.edu}
+}\vspace{1em}
+
+\begin{abstract}
+A 1\% Bitcoin allocation in a balanced multi-asset portfolio consumes
+approximately~3.5\% of the portfolio's total risk budget---a
+variance-to-weight multiple of~3.44, versus~0.19 for a 4\% gold
+allocation. This paper offers a contrarian reassessment of the growing
+literature that argues Bitcoin improves portfolio diversification.
+Using monthly EUR-denominated returns on global equities
+(MSCI~ACWI), Euro government bonds, gold, and Bitcoin from
+December~2016 to March~2026 ($n = 112$~months), we show that the
+diversification benefits commonly reported are (i)~weak in economic
+magnitude, (ii)~unstable across regimes, (iii)~contingent on the
+specific optimisation objective, and (iv)~attenuated during
+synchronised crypto--equity drawdowns.
+
+A Huberman--Kandel spanning test rejects at the~5\% level
+($F = 3.90$, $p = 0.023$), but the rejection loads entirely on
+Bitcoin's large positive in-sample alpha rather than on covariance
+structure: the bootstrap Sharpe difference between the with-Bitcoin
+and without-Bitcoin portfolios is statistically insignificant
+($p = 0.240$). Mean--variance--entropy optimisation shows that
+entropy-based diversification gains are monotone in the entropy
+penalty while the Sharpe ratio remains flat, confirming that
+diversification is \emph{imposed} by the objective function rather than
+\emph{discovered} in the data. Applying the \citet{Smith2019SRR}
+Sharpe-Ratio-Ratio condition with forward-looking inputs (implied
+volatility~55\%, $r_f = 2.15\%$), Bitcoin would require a~17\% annual
+return at the historical correlation of~0.31---and~28\% at
+$\rho = 0.6$---to justify a~1\% strategic allocation.
+
+We propose a three-way distinction between return enhancement,
+in-sample frontier improvement, and robust diversification, and find
+that Bitcoin satisfies the first two in some periods but fails the
+third. Practitioners should treat Bitcoin as a return-seeking tactical
+sleeve, not as a structural diversifier.
+
+\medskip\noindent
+\textbf{Keywords:} Bitcoin, portfolio diversification, cryptocurrency,
+mean--variance optimization, entropy diversification, regime switching,
+tail risk, risk attribution.
+
+\medskip\noindent
+\textbf{JEL Classification:} G11, G12, G15.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% =============================================================================
+%  1.  INTRODUCTION
+% =============================================================================
+\section{Introduction}\label{sec:intro}
+
+The proposition that Bitcoin improves portfolio diversification has migrated
+from academic curiosity to institutional allocation frameworks.  Since 2017,
+a substantial body of research has argued that adding cryptocurrency---even
+at small weights---to equity--bond--commodity portfolios shifts the efficient
+frontier outward, citing low or moderate correlations with traditional assets
+and convex payoff profiles in risk-on environments.  This claim has been
+amplified by practitioner whitepapers from major asset managers and has
+informed the construction of multi-asset crypto products targeting both
+institutional and retail investors.
+
+Yet the existing literature conflates three logically separate claims:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Bitcoin can raise expected portfolio return.
+  \item Bitcoin can improve a \emph{backtested} efficient frontier.
+  \item Bitcoin is a \emph{robust, out-of-sample} diversifier.
+\end{enumerate}
+We argue that~(a) and~(b) can hold while~(c) fails, and that much of the
+published evidence for~(c) is conditional, model-imposed, or fragile.
+The distinction matters for portfolio construction: an asset that
+improves the frontier only because of high mean return is better deployed as
+a return-seeking allocation than as a structural diversifier whose
+risk-reduction properties investors depend on.
+
+This paper tests the stability and economic significance of Bitcoin's
+diversification benefit across regimes, models, and evaluation windows.
+Our main finding is that the multi-asset case for Bitcoin is dominated
+by a standalone allocation: Bitcoin-inside-portfolio produces
+statistically indistinguishable risk-adjusted performance relative to a
+traditional benchmark, whereas a standalone Bitcoin sleeve---managed with
+trend or volatility filters---offers superior downside protection and
+comparable Sharpe ratios while making the risk budget transparent.
+
+\subsection*{Literature Gap}
+
+Several recent studies report that Bitcoin improves portfolio diversification,
+but the nature of that improvement varies sharply with the model used and the
+sample examined.  \citet{HedgingDiversCrypto} find hedging and diversification
+benefits of cryptocurrencies in forex portfolios, yet their own analysis shows
+that these benefits are highly contingent on market conditions and that
+correlations are not stable over time.  \citet{MVEntropyFramework} propose an
+entropy-augmented mean--variance framework and show that adding a Tsallis
+entropy term raises a diversification index; however, the portfolio with
+higher entropy exhibits a \emph{marginally lower} Sharpe ratio than the plain
+mean--variance optimum, raising the question of whether the added
+diversification is economically meaningful.
+\citet{RobustTsallisEntropy} employ second-order Tsallis entropy with a
+liquidity-aware penalty and demonstrate improved robustness, but their
+framework also reveals that diversification must be \emph{imposed} through the
+objective function because unconstrained optimization would otherwise
+concentrate---implying that Bitcoin's diversification value is model-driven
+rather than intrinsic.  On the opposing side,
+\citet{SimpleEffectiveCryptoPortfolio} argue that standard portfolio methods
+suffice to capture crypto inclusion benefits in broader portfolios, providing
+the strongest case for Bitcoin as a structural diversifier.
+
+No paper in this literature systematically disentangles the three claims
+(return enhancement, in-sample frontier improvement, robust diversification),
+tests them jointly across calm and stress regimes, and compares the
+multi-asset case against a standalone Bitcoin allocation on a common set of
+risk-adjusted metrics.  That is the gap we fill.
+
+\subsection*{Contributions}
+
+\begin{enumerate}
+  \item We formalize the distinction between return enhancement, backtested
+        frontier improvement, and robust diversification, and show that the
+        existing literature predominantly demonstrates the first two.
+  \item We provide regime-conditional evidence that Bitcoin's
+        variance-reduction and tail-risk-reduction benefits are economically
+        small and statistically fragile: the BTC--equity correlation
+        rises from~0.29 in calm periods to~0.42 in stress periods.
+  \item We show that entropy-based optimization frameworks
+        \emph{impose} diversification on crypto portfolios rather than
+        \emph{discovering} it: across 20 entropy penalty levels, the
+        diversification ratio rises from~1.00 to~1.03 while the Sharpe
+        ratio moves from~0.98 to~1.01---an economically negligible change.
+  \item We demonstrate via bootstrap inference that the Sharpe ratio
+        improvement from adding Bitcoin to a traditional portfolio is
+        statistically insignificant ($p = 0.240$), despite the
+        Huberman--Kandel spanning test rejecting at the~5\% level.
+  \item We offer practical guidance: Bitcoin is better deployed as a
+        return-seeking tactical sleeve than as a strategic diversifier.
+\end{enumerate}
+
+
+% =============================================================================
+%  2.  LITERATURE REVIEW
+% =============================================================================
+\section{Literature Review}\label{sec:litreview}
+
+\subsection{The Conditional-Diversification Thesis}
+
+\citet{HedgingDiversCrypto} examines the hedging and diversification
+properties of cryptocurrencies within foreign-exchange portfolios and
+finds that crypto assets can reduce portfolio risk under certain market
+conditions---while explicitly qualifying that the benefits are ``highly
+contingent on market conditions'' and that the underlying correlations
+shift materially across sub-periods.  We accept this conditional finding
+and argue that conditionality itself is the problem for investors
+seeking a reliable allocation: a diversifier whose benefit appears in
+calm markets but vanishes during stress is, by the standard of modern
+portfolio theory, not a diversifier but a fair-weather hedge.  Our
+empirical analysis extends this observation by quantifying the
+asymmetry (Section~\ref{sec:regime}): Bitcoin--equity correlations rise
+from~0.29 in calm regimes to~0.42 in stress regimes.
+
+\citet{SimpleEffectiveCryptoPortfolio} present the strongest
+counter-argument, contending that standard mean--variance,
+minimum-variance, and risk-parity methods already capture the benefits
+of crypto inclusion without entropy augmentation.  Our rebuttal
+proceeds on four fronts.  First, their results rely on in-sample or
+expanding-window estimation that overweights benign crypto periods,
+particularly the 2015--2017 rally.  Second, they do not isolate crisis
+windows or test regime-conditional stability.  Third, they do not
+compare against a standalone Bitcoin sleeve.  Fourth, once turnover
+and risk concentration in a single asset are accounted for, the
+marginal Sharpe gain from crypto inclusion shrinks to statistical
+insignificance (bootstrap $p = 0.240$ in our sample).
+
+\subsection{Entropy Augmentation as Model-Imposed Diversification}
+
+\citet{MVEntropyFramework} augment the classical mean--variance
+objective with a Tsallis entropy term, penalising portfolio
+concentration.  The resulting portfolios exhibit higher diversification
+indices, yet the entropy-optimal portfolio's Sharpe ratio is marginally
+\emph{lower} than the standard mean--variance optimum---the
+diversification improvement is cosmetic rather than economic.  We use
+this framework as a primary foil and, in Appendix~\ref{app:entropy},
+replicate the augmentation on our asset universe: the diversification
+ratio is monotonically increasing in the entropy penalty while the
+Sharpe ratio is essentially flat, confirming that diversification is
+imposed by the objective function rather than emerging from the data.
+
+\citet{RobustTsallisEntropy} make this dependence explicit.  They
+introduce second-order Tsallis entropy with a liquidity-aware penalty,
+motivated openly by the observation that unconstrained crypto
+optimisation concentrates in a few assets and that the entropy penalty
+is required precisely \emph{because} diversification does not emerge
+organically; entropy ``acts as a counterbalance to concentration and
+overexposure.''  This is strong evidence for our thesis: if
+diversification must be engineered by the objective function, the
+multi-asset case for Bitcoin is model-dependent rather than intrinsic.
+
+\subsection{Supporting Evidence from Adjacent Literatures}
+
+Several adjacent streams of research inform our analysis.
+\citet{CryptoFuturesRL} develop a reinforcement-learning trading system
+for cryptocurrency futures and find that crypto's high volatility,
+microstructure mean-reversion, and intermediate-horizon momentum are
+``especially useful for single-asset trading''---consistent with our
+framing that Bitcoin's statistical properties are better exploited as a
+standalone allocation than diluted across a multi-asset portfolio.
+\citet{GARCHMonteCarloCrypto} find that multi-crypto portfolio
+optimisation often converges toward equal-weight benchmarks
+out-of-sample, suggesting little economic value beyond simple
+heuristics.  In the broader portfolio-construction literature,
+\citet{GoelTopological2026}, \citet{MagomedovExchangeClosures2025}, and
+\citet{LuoCounterfactual2026} respectively document the dominance of
+asset-specific features over cross-asset diversification, the
+operational fragility of the crypto-exchange infrastructure, and the
+extreme sensitivity of crypto forecasts to small input
+perturbations---all consistent with our argument that Bitcoin's
+co-movement structure is too unstable to serve as a reliable
+diversification anchor.
+
+A particularly authoritative reference point is \citet{HarveyCrypto2022},
+whose practitioner-oriented JPM survey reaches conclusions closely
+aligned with ours from an independent dataset and methodology.  They
+report that Bitcoin's correlation with traditional risky assets is near
+zero in tranquil markets but rises steeply in the left tail of equity
+returns---from roughly~0.04 in normal periods to about~0.71 against
+equities once equities draw down~20\% or more over a quarter.  This is
+the high-frequency, drawdown-conditioned analogue of our monthly
+calm-versus-stress correlation asymmetry (Section~\ref{sec:regime}):
+the level of their tail correlation is higher than ours because it is
+conditioned on extreme equity drawdowns using intraday data, but the
+direction is identical and the implication is the same---the
+diversification benefit is weakest precisely when it is most needed.
+Equally important for our thesis, \citet{HarveyCrypto2022} conclude
+that crypto's investment value is best captured through active,
+return-seeking overlays such as volatility targeting and
+trend-following---which they show outperform buy-and-hold on a Sharpe
+basis---rather than through passive multi-asset diversification, whose
+benefits they judge to be ``overstated.''  This is precisely the
+return-sleeve-not-diversifier distinction that our spanning-test
+results formalise in Section~\ref{sec:results}.
+
+\citet{AldridgeDu2025} provide a direct causal counterpart from the
+machine-learning literature.  Combining jump-diffusion modelling with
+double machine learning on 7{,}581 cryptocurrencies and 523 ETFs, they
+identify a sharp regime change around the introduction of spot-crypto
+ETFs: before ETFs, BTC and ETH returns were \emph{negatively} related
+to SPY returns on a risk-adjusted basis (a genuine diversification
+property); after ETFs, the sign flips positive and crypto moves in
+tandem with US equities, ``eliminating the original benefits to crypto
+diversification.''  This is the causal, daily-frequency counterpart to
+our descriptive, monthly-frequency finding that rolling BTC--equity
+correlations step up around~2024 and stabilise at an elevated level.
+Both findings converge: the diversification benefit Bitcoin may once
+have offered has been structurally impaired by institutional
+integration, not temporarily obscured by regime noise.
+
+Finally, \citet{ErenKrohnTodorov2026} document that the 2025 gold and
+silver rally was substantially driven by retail-directed ETF flows
+rather than fundamentals, with the early-2026 reversal amplified by
+leveraged-ETF rebalancing.  The relevance for our analysis is twofold:
+gold's full-sample descriptives in the extended window partly reflect
+ETF-mediated retail flows rather than pure haven demand, and the fact
+that both Bitcoin and gold exhibit ETF-driven distortions makes the
+risk-attribution comparison between the two more conservative, not
+less---whatever residual advantage gold retains (var-to-weight 0.19x
+versus 3.44x for Bitcoin) holds despite the same class of
+ETF-intermediated capital driving both.
+
+\subsection{Behavioral Foundations of Persistent Diversification Claims}\label{sec:behavioral}
+
+A natural question is why the diversification claim for Bitcoin
+persists in practitioner and academic discourse despite accumulating
+evidence that the benefit is fragile, model-imposed, or structurally
+eroded by ETF integration. The behavioral-finance literature provides
+three complementary mechanisms that bear directly on our findings.
+
+First, \citet{KahnemanTversky1979} prospect theory, and its cumulative
+extension \citep{TverskyKahneman1992}, documents that investors
+systematically overweight small-probability extreme gains. Bitcoin's
+return distribution in our sample---annualized mean 75.4\%, annualized
+volatility 77.0\%, positive skewness (+0.55), and a return history
+dominated by a small number of large upward moves---is precisely the
+payoff profile to which probability-weighting bias most aggressively
+applies. This provides a behavioral rationale for continued capital
+inflows into Bitcoin allocations even when the risk-adjusted case as a
+diversifier is weak: investors are responding to a salient right-tail
+rather than to the moments of the return distribution that would govern
+variance and correlation.
+
+\begin{figure}[H]
+\centering
+  \includegraphics[width=0.72\textwidth]{figures/fig10_probability_weighting.png}
+\caption{Cumulative prospect-theory probability weighting
+\citep{TverskyKahneman1992}, plotted for the gain-domain estimate
+$\gamma = 0.61$.  The decision weight $w(p)$ lies above the
+$45^{\circ}$ line for small objective probabilities (shaded region),
+so investors overweight the small chance of a large gain.  Bitcoin's
+positively skewed, large-upside return profile is exactly the payoff
+to which this bias most aggressively applies, offering a behavioral
+rationale for continued allocation demand that is insensitive to the
+variance and correlation moments governing diversification value.}
+\label{fig:probweight}
+\end{figure}
+
+Figure~\ref{fig:probweight} makes the mechanism explicit: under the
+cumulative prospect-theory weighting function, the small empirical
+probability of a Bitcoin tail rally is transformed into a
+disproportionately large decision weight, while the high-frequency,
+moderate-magnitude losses that dominate variance receive weights below
+their objective probabilities.
+
+Second, mental accounting \citep{Thaler1985} explains why the
+``digital gold'' and ``anti-equity hedge'' narratives survive as
+characterizations of Bitcoin even as rolling-correlation,
+spanning-test, and bootstrap-inference evidence accumulates against
+them. When Bitcoin is evaluated in a separate cognitive account---as
+a strategic allocation rather than as a high-beta return sleeve---the
+diversification narrative is insulated from the cross-asset evidence
+that would otherwise contradict it. This is a behavioral micro-foundation
+for the persistence of a claim that the empirical data increasingly
+reject.
+
+Third, loss aversion \citep{KahnemanTversky1979} combined with liquidity
+asymmetries provides a micro-foundation for the regime-conditional
+correlation rise we document. In periods of equity stress, loss-averse
+investors liquidate the assets that are most easily liquidated rather
+than those that portfolio theory would suggest. Bitcoin's continuous
+global trading makes it frequently more liquid than traditional
+portfolio components, and forced crypto liquidations into equity
+drawdowns are precisely the mechanism by which the BTC--equity
+correlation rises from 0.29 in calm months to 0.42 in stress months.
+
+These behavioral mechanisms are complementary to the structural
+mechanism identified by \citet{AldridgeDu2025}, not competing with it.
+The ETF channel creates the infrastructure through which crypto and
+equity flows become intertwined; behavioral biases determine the
+direction and persistence of capital flow through that channel. Our
+empirical evidence does not test these behavioral hypotheses directly,
+but the combination offers a coherent explanation for both observations
+our paper documents: why Bitcoin's diversification properties have
+structurally weakened over the sample, and why the contrary narrative
+has nonetheless proved durable.
+
+
+% =============================================================================
+%  3.  HYPOTHESES
+% =============================================================================
+\section{Hypotheses}\label{sec:hypotheses}
+
+\begin{hypothesis}[Weak variance reduction]\label{hyp:variance}
+  Adding Bitcoin to a traditional equity--bond--gold portfolio does not
+  significantly reduce portfolio variance or CVaR out of sample once
+  the estimation window includes at least one crypto stress episode.
+\end{hypothesis}
+
+\begin{hypothesis}[Correlation instability]\label{hyp:corr}
+  The Bitcoin--equity correlation is non-stationary and rises in
+  equity-stress periods, eliminating the diversification benefit
+  precisely when it is most needed.
+\end{hypothesis}
+
+\begin{hypothesis}[Model-dependence of diversification]\label{hyp:entropy}
+  Reported diversification gains in entropy-augmented frameworks are
+  driven by the penalty term rather than by Bitcoin's empirical
+  co-movement structure; removing the penalty collapses the
+  diversification index without materially worsening Sharpe.
+\end{hypothesis}
+
+\begin{hypothesis}[Crisis-window failure]\label{hyp:crisis}
+  Bitcoin's marginal risk contribution turns positive (risk-adding)
+  during synchronised crypto--equity drawdowns.
+\end{hypothesis}
+
+\begin{hypothesis}[Standalone dominance]\label{hyp:standalone}
+  A standalone Bitcoin allocation managed with a simple trend or
+  volatility filter delivers comparable or superior risk-adjusted
+  performance relative to a multi-asset portfolio that includes Bitcoin
+  as a diversifying component.
+\end{hypothesis}
+
+
+% =============================================================================
+%  4.  DATA
+% =============================================================================
+\section{Data}\label{sec:data}
+
+\subsection{Asset Universe and Sample}
+
+Our analysis uses monthly total-return data for four asset classes:
+global equities (MSCI ACWI), investment-grade government bonds,
+gold (EUR-denominated spot), and Bitcoin.  The sample runs from
+December~31, 2016 to March~31, 2026, yielding $n = 112$ monthly
+return observations.  Bitcoin returns are available from January~31, 2017
+onward.  All returns are computed on a month-end to month-end basis and
+denominated in EUR.
+
+We construct two reference portfolios reflecting standard multi-asset
+allocations:
+\begin{itemize}[nosep]
+  \item \textbf{Portfolio with Gold:} 60\% equities, 35\% bonds,
+        4\% gold, 1\% Bitcoin.
+  \item \textbf{Portfolio without Gold:} 60\% equities, 39\% bonds,
+        1\% Bitcoin.
+\end{itemize}
+The 1\% Bitcoin weight is consistent with the allocation ranges
+recommended in practitioner literature and recent institutional
+frameworks.
+
+Three sample-design choices warrant explicit justification. First, we
+begin in January~2017 rather than at Bitcoin's earlier history,
+following the convention of \citet{HarveyCrypto2022} who deem only
+post-2017 return data representative for empirical work owing to thin
+trading, exchange concentration, and well-documented manipulation
+episodes in earlier years; including the pre-2017 period would
+compromise the integrity of our risk and correlation estimates.
+Second, our 112-month sample is modest relative to the 60-month rolling
+windows we employ: the rolling-window panel spans only the period
+2021--2026 and contains just one non-overlapping 60-month window. We
+therefore treat 60-month rolling estimates as descriptive trajectories
+and rely on 24-month rolling windows (Section~\ref{sec:robustness}) for
+inference where the number of independent observations matters. Third,
+the EUR perspective reflects our target audience of European
+institutional allocators, for whom the Markets in Crypto-Assets
+Regulation (MiCA), the German \emph{Fondsstandortgesetz}, and recent
+ESMA guidance have made the strategic role of cryptocurrencies an
+explicit allocation question; USD-denominated analyses of the same
+period yield qualitatively identical conclusions and are available on
+request.
+
+\subsection{Descriptive Statistics}
+
+Table~\ref{tab:descriptive} reports full-sample descriptive statistics.
+Bitcoin dominates all other assets in raw return and risk magnitude:
+its annualized mean return of $75.4\%$ is accompanied by annualized
+volatility of $77.0\%$, a monthly CVaR (95\%) of $-34.5\%$, and a
+maximum drawdown of $-75.2\%$.  On a risk-adjusted basis, however, the
+picture is different: Bitcoin's Sharpe ratio of $0.98$ now falls below
+gold's ($1.17$) and is comparable to equities ($0.82$).  Gold is the
+best risk-adjusted performer over the extended sample.  Bitcoin's
+favorable Sharpe is driven entirely by return magnitude, not by risk
+reduction---a distinction that is central to our thesis.
+
+\begin{table}[H]
+\centering
+\caption{Full-Sample Descriptive Statistics (December 2016 -- March 2026)}
+\label{tab:descriptive}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l S[round-precision=2] S[round-precision=2] S[round-precision=3]
+                S[round-precision=3] S[round-precision=3]
+                S[round-precision=2] S[round-precision=2]}
+\toprule
+Asset & {Ann.\ Mean (\%)} & {Ann.\ Std (\%)} & {Sharpe} & {Skewness} & {Kurtosis}
+      & {CVaR 95\% (\%)} & {Max DD (\%)} \\
+\midrule
+Equities & 10.96 & 13.29 & 0.824 & -0.554 & 1.469 & -8.51 & -19.68 \\
+Bonds    &  0.29 &  3.37 & 0.084 & -0.553 & 1.481 & -2.42 & -13.30 \\
+Gold     & 14.72 & 12.57 & 1.171 &  0.297 & 0.775 & -6.01 & -14.43 \\
+Bitcoin  & 75.39 & 77.01 & 0.979 &  0.551 & 0.089 & -34.52 & -75.16 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Table~\ref{tab:corr} presents the full-sample correlation matrix.
+Bitcoin exhibits a moderate positive correlation with equities
+($\rho = 0.31$), a weaker positive correlation with bonds
+($\rho = 0.21$), and essentially zero correlation with gold
+($\rho = 0.00$).  The last of these is notable: over the nine-year
+sample, Bitcoin and gold---often discussed together as ``alternative
+store-of-value'' assets---exhibit no linear relationship at all.
+These unconditional estimates mask substantial time variation, which
+we document in Section~\ref{sec:regime}.
+
+\begin{table}[H]
+\centering
+\caption{Full-Sample Pairwise Correlations}
+\label{tab:corr}
+\small
+\begin{tabular}{l S[round-precision=4] S[round-precision=4]
+                S[round-precision=4] S[round-precision=4]}
+\toprule
+       & {Equities} & {Bonds} & {Gold} & {Bitcoin} \\
+\midrule
+Equities & 1.0000 & 0.3604 &  0.0412 & 0.3065 \\
+Bonds    & 0.3604 & 1.0000 &  0.2774 & 0.2105 \\
+Gold     & 0.0412 & 0.2774 &  1.0000 & 0.0002 \\
+Bitcoin  & 0.3065 & 0.2105 &  0.0002 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Regime Identification}\label{sec:regimedef}
+
+We identify stress regimes using a threshold rule on monthly equity
+returns: months in which the MSCI ACWI return falls below
+$\mu_{\text{eq}} - 1.5\sigma_{\text{eq}}$ are classified as stress.
+This yields~10 stress months and~102 calm months over the extended
+sample.  For event-study analysis, we define five named crisis windows:
+Crypto Winter~2018 (Jan--Dec~2018), COVID Crash (Feb--Apr~2020),
+China Ban (May--Jul~2021), LUNA/UST Collapse (Apr--Jun~2022),
+and FTX Collapse (Oct--Dec~2022).
+
+
+% =============================================================================
+%  5.  METHODOLOGY
+% =============================================================================
+\section{Methodology}\label{sec:methodology}
+
+\subsection{Portfolio Strategies}
+
+We construct and compare five portfolio families:
+
+\medskip\noindent
+\textbf{A.~Traditional-only benchmark.}  60\% equities, 35\% bonds,
+5\% gold (rebalanced to exclude Bitcoin, weights renormalized).
+
+\medskip\noindent
+\textbf{B.~Multi-asset with Bitcoin.}  60\% equities, 35\% bonds,
+4\% gold, 1\% Bitcoin.
+
+\medskip\noindent
+\textbf{C1.~Scaled Bitcoin + bonds.}  A standalone Bitcoin allocation
+scaled to match the annualized volatility of Portfolio~B, with the
+residual allocation invested in bonds.
+
+\medskip\noindent
+\textbf{C2.~Trend-filtered Bitcoin + bonds.}  As C1, but Bitcoin
+exposure is activated only when the cumulative Bitcoin price exceeds
+its 10-month simple moving average.
+
+\medskip\noindent
+\textbf{C3.~Volatility-managed Bitcoin + bonds.}  As C1, but the
+Bitcoin weight is dynamically scaled each month to target the same
+monthly volatility as Portfolio~B, using a rolling 6-month volatility
+estimate.
+
+\subsection{Risk Attribution}
+
+Risk decomposition follows the Euler (marginal contribution)
+framework:
+\begin{equation}\label{eq:rc}
+  RC_i = w_i \cdot \frac{(\Sigma \mathbf{w})_i}
+  {\sqrt{\mathbf{w}^\top \Sigma \mathbf{w}}},
+  \qquad
+  \text{VtW}_i = \frac{RC_i / \sum_j RC_j}{w_i},
+\end{equation}
+where $w_i$ is the portfolio weight of asset~$i$, $\Sigma$ is the
+annualized covariance matrix, and $\text{VtW}_i$ is the
+variance-to-weight multiple.  A value of $\text{VtW} > 1$ indicates
+that the asset consumes more risk budget than its capital weight
+suggests.
+
+\subsection{Spanning Test}
+
+We test whether Bitcoin expands the mean--variance frontier using the
+\citet{HubermanKandel1987} regression-based spanning test:
+\begin{equation}\label{eq:spanning}
+  r_{\text{BTC},t} = \alpha + \beta_1 r_{\text{Eq},t}
+  + \beta_2 r_{\text{Bond},t} + \beta_3 r_{\text{Gold},t}
+  + \varepsilon_t,
+\end{equation}
+with the joint null $H_0\colon \alpha = 0$ and
+$\sum_{j=1}^{3} \beta_j = 1$.  Rejection indicates that Bitcoin offers
+risk--return characteristics not spanned by the existing asset set.
+
+\subsection{Entropy Sensitivity Analysis}\label{sec:entmethod}
+
+To test Hypothesis~\ref{hyp:entropy}, we solve the
+mean--variance--entropy (MVE) problem:
+\begin{equation}\label{eq:mve}
+  \max_{\mathbf{w}} \quad
+  \mathbf{w}^\top \boldsymbol{\mu}
+  - \tfrac{1}{2}\,\mathbf{w}^\top \Sigma \mathbf{w}
+  + \gamma \, H(\mathbf{w}),
+  \qquad
+  H(\mathbf{w}) = -\sum_{i} w_i \ln w_i,
+\end{equation}
+subject to $\sum_i w_i = 1$ and $w_i \geq 0$.  We vary~$\gamma$ over
+the grid $[0, 0.05]$ in~20 steps and report the Sharpe ratio and
+Choueifaty--Coignard diversification ratio at each point.
+
+\subsection{Dynamic Correlation Estimation}
+
+We estimate time-varying correlations using exponentially weighted
+moving averages (EWMA) with decay parameter $\lambda = 0.94$
+(RiskMetrics specification):
+\begin{equation}
+  \hat\sigma_{ij,t} = \lambda \, \hat\sigma_{ij,t-1}
+  + (1 - \lambda)\, r_{i,t}\, r_{j,t},
+  \qquad
+  \hat\rho_{ij,t} = \frac{\hat\sigma_{ij,t}}
+  {\sqrt{\hat\sigma_{ii,t}\,\hat\sigma_{jj,t}}}.
+\end{equation}
+Additionally, we report rolling 24-month and 60-month Pearson
+correlations for robustness.
+
+\subsection{Bootstrap Inference}
+
+We test the equality of Sharpe ratios across portfolio strategies using
+a circular block bootstrap with block size $b = \lfloor\sqrt{n}\rfloor$
+and 5{,}000 replications, following the spirit of
+\citet{LedoitWolf2008}.
+
+
+% =============================================================================
+%  6.  EMPIRICAL RESULTS
+% =============================================================================
+\section{Empirical Results}\label{sec:results}
+
+\subsection{Risk Attribution: Small Weight, Large Risk Footprint}
+
+Table~\ref{tab:riskattr} presents the Euler risk decomposition for
+Portfolio~B (60/35/4/1).  Despite a capital weight of only 1\%,
+Bitcoin accounts for 3.4\% of total portfolio risk, yielding a
+variance-to-weight multiple of~3.44.  By contrast, gold---at four
+times the capital weight---contributes only~0.8\% of total risk,
+with a variance-to-weight multiple of~0.19.  Equities, the dominant
+risk contributor, have a variance-to-weight multiple of~1.49,
+indicating mild concentration but nothing comparable to Bitcoin's
+disproportionate risk footprint.
+
+\begin{table}[H]
+\centering
+\caption{Risk Attribution --- Portfolio B (60/35/4/1)}
+\label{tab:riskattr}
+\small
+\begin{tabular}{l S[round-precision=1] S[round-precision=1]
+                S[round-precision=2] S[round-precision=1]}
+\toprule
+Asset & {Weight (\%)} & {Risk Contrib (\%)} & {Var-to-Weight} & {Ann.\ Vol (\%)} \\
+\midrule
+Equities & 60.0 & 89.2 & 1.49 & 13.3 \\
+Bonds    & 35.0 &  6.6 & 0.19 &  3.4 \\
+Gold     &  4.0 &  0.8 & 0.19 & 12.6 \\
+Bitcoin  &  1.0 &  3.4 & 3.44 & 77.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:riskattr} visualizes the weight--risk disconnect,
+and Figure~\ref{fig:vtw} shows the variance-to-weight multiples.
+The finding is robust across rolling 60-month windows: Bitcoin's
+rolling risk contribution persistently exceeds its capital weight
+by a factor of~3--4, while gold's remains near zero or occasionally
+negative (Figure~\ref{fig:rollrc}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig3_risk_attribution.png}
+  \caption{Portfolio weight versus risk contribution for the 60/35/4/1
+           allocation.  Bitcoin's 1\% weight produces~3.4\% of total risk.}
+  \label{fig:riskattr}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig4_var_to_weight.png}
+  \caption{Variance-to-weight multiple.  Values above 1.0 indicate
+           disproportionate risk consumption.  Bitcoin's multiple of~3.44
+           is an order of magnitude above gold's~0.19.}
+  \label{fig:vtw}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig5_rolling_risk_contrib.png}
+  \caption{Rolling 60-month risk contributions of Bitcoin and gold.
+           Bitcoin's contribution is persistently elevated; gold remains
+           near zero, occasionally turning slightly negative (risk-reducing).}
+  \label{fig:rollrc}
+\end{figure}
+
+
+\subsection{Realized Volatility and the Cross-Section of Same-Window Sharpe}\label{sec:volsharpe}
+
+A complementary lens on Bitcoin's standalone character is the relationship
+between an asset's realized volatility and its realized risk-adjusted
+return over the same window.  For each asset we compute, over rolling
+60-month windows, the annualized volatility and the same-window Sharpe
+ratio (with $r_f = 0$, i.e.\ annualized mean return divided by annualized
+volatility).  Figure~\ref{fig:volsharpe} contrasts Bitcoin with global
+equities; Figure~\ref{fig:volsharpeall} adds gold and bonds; and
+Figure~\ref{fig:volsharpecorr} summarizes the (scale-free) correlation
+between volatility and same-window Sharpe for each asset at both 60- and
+24-month horizons.
+
+\begin{figure}[H]
+\centering
+  \includegraphics[width=0.98\textwidth]{figures/fig11_vol_sharpe_btc_acwi.png}
+\caption{Rolling 60-month annualized volatility versus same-window Sharpe
+($r_f=0$), Bitcoin (left) and MSCI ACWI equities (right). Points are colored
+by window-end date. The two assets display opposite signs: equities show
+the classical low-volatility anomaly (higher realized volatility coincides
+with \emph{lower} realized Sharpe, $\rho=-0.83$), whereas Bitcoin shows a
+weak \emph{positive} association ($\rho=+0.30$).}
+\label{fig:volsharpe}
+\end{figure}
+
+The contrast in \emph{sign} is the economically meaningful observation.
+Across the sample (December~2016--March~2026, 112 months), the two
+traditional risk assets exhibit the textbook low-volatility anomaly: the
+volatility--Sharpe correlation is $-0.83$ for equities and $-0.59$ for
+bonds, so windows of elevated volatility are precisely those of depressed
+risk-adjusted return.  Bitcoin does \emph{not} share this property; if
+anything, its long-window realized Sharpe is flat-to-weakly-increasing in
+volatility ($\rho=+0.30$).  This is consistent with Bitcoin's returns being
+dominated by trend and momentum---its highest-volatility windows are those
+spanning the 2017 and 2020--21 bull markets, which were also its
+highest-return windows---rather than by the mean-reverting dynamics that
+generate the low-volatility anomaly in conventional assets.  The pattern
+therefore reinforces the return-sleeve framing of Section~\ref{sec:behavioral}:
+Bitcoin behaves as a momentum-like directional exposure, not as a
+volatility-penalized diversifier.
+
+\begin{figure}[H]
+\centering
+  \includegraphics[width=0.95\textwidth]{figures/fig12_vol_sharpe_allassets.png}
+\caption{Volatility versus same-window 60-month Sharpe for all four assets.
+Equities and bonds slope down (low-volatility anomaly); gold and Bitcoin
+slope up. Gold's positive association ($\rho=+0.77$) is stronger than
+Bitcoin's and reflects its 2024--26 rally.}
+\label{fig:volsharpeall}
+\end{figure}
+
+Three caveats discipline the interpretation and are essential to avoid
+over-reading the relationship.  First, the association is
+\emph{contemporaneous, not predictive}: it characterizes realized history
+within each window and does not imply that high volatility forecasts high
+subsequent Sharpe.  The behavioral lottery literature in fact predicts the
+\emph{opposite} for forward returns (the overpricing of high-volatility,
+positively-skewed ``lottery'' assets), so we make no predictive claim.
+Second, 60-month windows over a 112-month sample yield only one
+non-overlapping window; the 53 plotted points are a single window slid
+forward, so the effective number of independent observations is close to
+two.  Consistent with this fragility, the Bitcoin association vanishes at a
+24-month horizon ($\rho=-0.01$; Figure~\ref{fig:volsharpecorr}), confirming
+that the positive 60-month reading is a long-window artifact rather than a
+stable feature.  Third, the positive sign is \emph{not unique to Bitcoin}:
+gold exhibits a stronger positive association ($\rho=+0.77$ at 60 months),
+driven by its 2024--26 rally.  The cross-asset evidence is therefore best
+read not as a Bitcoin-specific ``lottery premium'' but as the joint
+observation that the low-volatility anomaly governs conventional risk
+assets while being absent in the two assets whose returns trended late in
+this particular sample.
+
+\begin{figure}[H]
+\centering
+  \includegraphics[width=0.82\textwidth]{figures/fig13_corr_summary.png}
+\caption{Correlation between rolling volatility and same-window Sharpe by
+asset, at 60- and 24-month horizons. The equity and bond low-volatility
+anomaly is stable across horizons; the positive readings for Bitcoin and
+gold weaken or disappear at the shorter horizon, underscoring that the
+Bitcoin result is not robust to window length.}
+\label{fig:volsharpecorr}
+\end{figure}
+
+We therefore treat this evidence as descriptive support for Bitcoin's
+non-diversifying, momentum-like character rather than as a standalone
+empirical result, and we do not rely on it in the formal inference of
+Sections~\ref{sec:perfcomp}--\ref{sec:entropy}.
+
+\subsection{Correlation Instability}\label{sec:regime}
+
+Rolling and dynamic correlation estimates reveal substantial instability
+in Bitcoin's co-movement with traditional assets.  Table~\ref{tab:rollcorr}
+summarizes the range and dispersion of 24-month and 60-month rolling
+correlations.
+
+\begin{table}[H]
+\centering
+\caption{Rolling Correlation Statistics --- Bitcoin versus Traditional Assets}
+\label{tab:rollcorr}
+\small
+\begin{tabular}{l l S[round-precision=3] S[round-precision=3]
+                S[round-precision=3] S[round-precision=3] S[round-precision=3]}
+\toprule
+Pair & Window & {Min} & {Max} & {Mean} & {Std} & {Last} \\
+\midrule
+BTC--Eq   & 24M & -0.048 & 0.644 & 0.376 & 0.210 &  0.422 \\
+BTC--Bond & 24M & -0.072 & 0.476 & 0.215 & 0.135 &  0.186 \\
+BTC--Gold & 24M & -0.241 & 0.406 & 0.108 & 0.167 & -0.241 \\
+\addlinespace
+BTC--Eq   & 60M &  0.203 & 0.572 & 0.419 & 0.107 &  0.478 \\
+BTC--Bond & 60M &  0.130 & 0.318 & 0.249 & 0.048 &  0.260 \\
+BTC--Gold & 60M & -0.040 & 0.154 & 0.074 & 0.057 &  0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 24-month BTC--equity correlation ranges from $-0.05$ to~$+0.64$,
+a swing of nearly~0.7 over the sample.  Critically, the conditional
+correlations exhibit an asymmetric pattern consistent with
+Hypothesis~\ref{hyp:corr}: the average BTC--equity correlation in
+stress months is~0.42, compared to~0.29 in calm months, and the
+BTC--bond and BTC--gold correlations also rise during stress (0.29
+and 0.02, respectively, versus calm-regime values of 0.17 and $-0.01$).
+Figure~\ref{fig:ewma} overlays the EWMA correlations with crisis-window
+shading, illustrating the co-movement spikes during COVID, LUNA/UST,
+and the 2022 crypto winter.
+
+A notable feature of the extended sample is the step-up in the
+60-month BTC--equity rolling correlation that occurs in mid-2024 and
+stabilizes around 0.5 thereafter.  This timing coincides with the
+introduction of spot-Bitcoin ETFs in early 2024 and echoes the
+regime-change finding of \citet{AldridgeDu2025}: before crypto ETFs,
+BTC and SPY moved in opposite directions (a true diversification
+property), but after ETF introduction, crypto returns move in
+tandem with US equity returns, substantially eroding the original
+diversification benefit.  The subsequent mild compression in 2025 does
+not return the correlation to its pre-2024 level.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig2_ewma_correlations.png}
+  \caption{EWMA dynamic conditional correlations ($\lambda = 0.94$) with
+           crisis windows shaded.  BTC--equity correlation spikes above~0.5
+           during multiple stress episodes.}
+  \label{fig:ewma}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig1_rolling_correlations.png}
+  \caption{Rolling 60-month correlations of Bitcoin with equities, bonds,
+           and gold.}
+  \label{fig:rollcorr}
+\end{figure}
+
+
+\subsection{Crisis-Window Analysis}
+
+We document Bitcoin's behaviour during five named crisis episodes (full
+table reported in Appendix~\ref{app:crisis}): the Crypto Winter of~2018,
+the COVID Crash of March~2020, the China Ban / May~2021 selloff, the
+LUNA/UST collapse of May~2022, and the FTX collapse of November~2022.
+In four of the five windows, Bitcoin's risk contribution exceeds its
+capital weight by a wide margin---particularly during the China Ban
+(10.3\%) and the LUNA/UST collapse (8.2\%)---and Bitcoin posts a
+materially negative return concurrent with equity drawdowns in three of
+the five (Crypto Winter $-73.2\%$, LUNA/UST $-56.8\%$, FTX $-22.1\%$).
+The FTX window shows a near-zero in-window risk contribution because
+Bitcoin's losses there were idiosyncratic and uncorrelated with
+contemporaneous equity moves; this is a small-sample artefact of the
+Euler decomposition on a 3-month window and does not reverse the
+full-sample finding ($\text{VtW} = 3.44$). Taken together, the
+crisis-window evidence supports Hypothesis~\ref{hyp:crisis}: Bitcoin
+adds to portfolio risk precisely during periods of market stress.
+
+
+\subsection{Mean--Variance Spanning Test}
+
+The Huberman--Kandel spanning regression (Eq.~\ref{eq:spanning})
+yields the results in Table~\ref{tab:spanning}.
+
+\begin{table}[H]
+\centering
+\caption{Huberman--Kandel Spanning Test Results}
+\label{tab:spanning}
+\small
+\begin{tabular}{l S[round-precision=4]}
+\toprule
+Parameter & {Estimate} \\
+\midrule
+$\alpha$ (monthly)       & 0.0518 \\
+$t$-statistic ($\alpha$) & 2.355 \\
+$p$-value ($\alpha$)     & 0.0203 \\
+$\beta_{\text{Eq}}$      & 1.5168 \\
+$\beta_{\text{Bond}}$    & 2.9469 \\
+$\beta_{\text{Gold}}$    & -0.2839 \\
+$\sum \beta_j$            & 4.1798 \\
+$R^2$                     & 0.1074 \\
+\addlinespace
+$F$-statistic (joint)     & 3.898 \\
+$p$-value (joint)         & 0.0232 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The spanning test rejects at the~5\% level ($F = 3.90$, $p = 0.023$),
+formally indicating that Bitcoin expands the mean--variance frontier.
+However, the economic interpretation requires nuance.  The rejection is
+driven almost entirely by the large positive alpha ($\alpha = 5.2$\%
+per month, or approximately~62\% annualized)---not by any
+risk-reduction property.  The $R^2$ of~0.107 confirms that only~11\%
+of Bitcoin's return variation is explained by the traditional asset
+universe; the remaining~89\% is idiosyncratic.  The sum of betas
+($\sum \beta_j = 4.18$, far from unity) further confirms that Bitcoin
+is not a linear combination of existing assets.  Notably, the gold
+coefficient turns slightly negative ($\beta_{\text{Gold}} = -0.28$) in
+the extended sample, consistent with the BTC--gold decoupling
+documented in Section~\ref{sec:regime}.
+
+This pattern is consistent with claim~(a)---return enhancement---and
+claim~(b)---frontier improvement---but says nothing about claim~(c),
+robust diversification.  An asset with a large positive alpha improves
+the frontier mechanically; the question is whether this improvement
+persists out of sample and whether it comes with genuine risk reduction.
+That the rejection loads on $\alpha$ rather than on covariance structure
+is consistent with \citet{HarveyCrypto2022}, who find that crypto's
+risk-adjusted payoff is realized through active, return-seeking
+strategies rather than through its (fragile) diversification
+properties---reinforcing the interpretation of Bitcoin as a return
+sleeve rather than a diversifying building block.
+
+
+\subsection{Portfolio Performance Comparison}\label{sec:perfcomp}
+
+Table~\ref{tab:performance} compares the five portfolio strategies on
+standard risk-adjusted metrics.
+
+\begin{table}[H]
+\centering
+\caption{Full-Sample Portfolio Performance (December 2016 -- March 2026)}
+\label{tab:performance}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l S[round-precision=2] S[round-precision=2] S[round-precision=3]
+                S[round-precision=3] S[round-precision=2] S[round-precision=2]
+                S[round-precision=3]}
+\toprule
+Portfolio & {Ann.\ Ret (\%)} & {Ann.\ Vol (\%)} & {Sharpe} & {Sortino}
+          & {CVaR (\%)} & {Max DD (\%)} & {Calmar} \\
+\midrule
+A: Traditional     &  7.41 &  8.55 & 0.867 & 1.106 & -5.41 & -12.48 & 0.594 \\
+B: Multi-Asset+BTC &  8.02 &  8.80 & 0.911 & 1.165 & -5.52 & -12.78 & 0.628 \\
+C1: Scaled BTC     &  8.87 &  9.87 & 0.898 & 1.900 & -4.39 & -20.51 & 0.433 \\
+C2: Trend BTC      &  6.07 &  7.78 & 0.780 & 1.541 & -3.53 & -15.42 & 0.394 \\
+C3: VolMgd BTC     &  8.59 & 11.84 & 0.726 & 1.384 & -5.64 & -23.69 & 0.363 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Several findings deserve emphasis.  First, Portfolio~B's Sharpe ratio
+(0.911) exceeds Portfolio~A's (0.867) by only~0.044---a difference that
+is statistically insignificant under the bootstrap test ($p = 0.240$).
+The claimed diversification benefit of adding 1\% Bitcoin to a
+traditional portfolio therefore does not survive formal inference.
+
+Second, Portfolio~C1 (scaled standalone Bitcoin + bonds) achieves a
+Sharpe ratio of~0.898---effectively matched to Portfolio~B---while
+making the risk budget transparent: the investor knows exactly how much
+capital is exposed to Bitcoin at all times.
+
+Third, Portfolio~C2 (trend-filtered Bitcoin) offers the lowest CVaR
+($-3.53$\%) of any strategy, demonstrating that a simple trend rule
+substantially improves downside protection relative to the
+buy-and-hold multi-asset allocation.
+
+Fourth, the Sortino ratios tell a striking story: all three standalone
+strategies (C1: 1.90, C2: 1.54, C3: 1.38) dominate Portfolio~B (1.17)
+and Portfolio~A (1.11), indicating superior downside-adjusted returns.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig8_cumulative_wealth.png}
+  \caption{Cumulative wealth paths for Portfolio~A (traditional),
+           Portfolio~B (multi-asset + BTC), and Portfolio~C2
+           (trend-filtered standalone BTC).  Crisis windows shaded.}
+  \label{fig:cumwealth}
+\end{figure}
+
+The regime decomposition sharpens this picture.\label{sec:regimeperf}
+In calm markets, Portfolio~B marginally outperforms Portfolio~A
+(Sharpe~2.14 vs.~2.11), consistent with Bitcoin's positive return
+contribution. In stress markets (now including March~2026), both
+portfolios suffer deep losses (annualised returns around $-56\%$), with
+Portfolio~B marginally \emph{worse} than Portfolio~A: Bitcoin's 1\%
+allocation adds to the drawdown rather than cushioning it. The
+standalone strategies tell a different story in stress: Portfolio~C2
+(trend-filtered) limits the annualised loss to roughly $-4\%$ during
+stress months, compared to $-56\%$ for Portfolios A and B. This is the
+core of the standalone-dominance argument---a trend-filtered Bitcoin
+sleeve can be ``switched off'' during adverse conditions, whereas
+Bitcoin embedded in a multi-asset portfolio continues to consume risk
+budget regardless of the regime.
+
+
+\subsection{Entropy Sensitivity: Diversification Imposed, Not Discovered}\label{sec:entropy}
+
+We complement the mean--variance analysis with a mean--variance--entropy
+(MVE) sensitivity using the Tsallis-entropy framework of
+\citet{MVEntropyFramework}.  Varying the entropy penalty~$\gamma$ from~0
+to~0.05, the diversification ratio rises monotonically from~1.00
+to~1.03, while the Sharpe ratio increases only marginally from~0.98
+to~1.01---an economically negligible change well within estimation noise.
+The optimal Bitcoin weight falls from~100\% (at $\gamma=0$, where the
+optimizer concentrates in the highest-Sharpe asset) to~85.2\% as the
+penalty forces dispersion, with the released weight flowing
+predominantly to gold.  This confirms Hypothesis~\ref{hyp:entropy}:
+under the MVE framework, diversification gains are \emph{imposed} by
+the objective function rather than \emph{discovered} in the data.  Full
+sensitivity tables, weight evolution, and the Sharpe--diversification
+frontier are reported in Appendix~\ref{app:entropy}.
+
+
+% =============================================================================
+%  7.  DISCUSSION
+% =============================================================================
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Reconciling with the Existing Literature}
+
+Our results reconcile with the principal papers we engage as follows.
+The conditional finding of \citet{HedgingDiversCrypto}---that crypto
+diversification benefits are contingent on market conditions---is
+confirmed and quantified: BTC--equity correlation rises from~0.29 in
+calm markets to~0.42 in stress, the opposite of what a diversifier
+should deliver.  Our $\gamma$-sensitivity analysis generalises the
+single-point comparison in \citet{MVEntropyFramework}: across 20
+entropy penalty levels, the Sharpe improvement is economically
+negligible (0.02 over the full range), confirming that the
+entropy-induced diversification is cosmetic.
+\citet{RobustTsallisEntropy} explicitly acknowledge that the entropy
+penalty is required to prevent concentration; removing it collapses
+diversification without worsening Sharpe, so the multi-asset crypto
+case is model-dependent.  The most favourable prior results, in
+\citet{SimpleEffectiveCryptoPortfolio}, do not survive a matched sample
+with bootstrap inference: the Sharpe improvement from adding Bitcoin is
+statistically insignificant ($p=0.240$), and while the spanning test
+does reject, the rejection runs through $\alpha$ rather than
+covariance structure.
+
+\citet{AldridgeDu2025} provide direct independent corroboration from a
+complementary angle.  Using double machine learning on daily returns of
+BTC, ETH, 521 US ETFs, and SPY over 2015--2025, they document a sharp
+regime change around the introduction of spot-Bitcoin ETFs: before
+ETFs, BTC and ETH returns were \emph{negatively} related to SPY returns
+on a risk-adjusted basis (a genuine diversification property); after
+ETFs, the sign flips positive and crypto moves in tandem with US
+equities, ``eliminating the original benefits to crypto
+diversification.''  Their finding is causal (by DML construction) and
+ours is descriptive (rolling correlations), but they converge on the
+same bottom line: what diversification Bitcoin offered has been
+structurally impaired, and the impairment coincides with ETF-mediated
+institutional integration rather than any change in Bitcoin's
+underlying technology or fundamentals.
+
+\subsection{The Three-Claim Framework}
+
+Our findings map neatly onto the three-claim decomposition:
+
+\begin{description}[nosep]
+  \item[Return enhancement (claim~a):]  \emph{Supported.}  Bitcoin has
+    a large, positive, and statistically significant alpha over the
+    sample period.  The spanning test rejection reflects this.  We
+    note, however, that in the extended sample Bitcoin's Sharpe ratio
+    has fallen below gold's (0.98 vs.\ 1.17), so over this window gold
+    would also qualify as a return-enhancing allocation---and with a
+    substantially lower risk budget consumption.
+  \item[Frontier improvement (claim~b):]  \emph{Supported in-sample.}
+    Adding Bitcoin to the optimization shifts the efficient frontier
+    outward.  However, this is a mechanical consequence of high mean
+    return, not of favorable co-movement.
+  \item[Robust diversification (claim~c):]  \emph{Not supported.}
+    Correlations are unstable and rise during stress.  The Sharpe
+    improvement is statistically insignificant.  Risk contributions
+    are disproportionate.  Entropy-based diversification gains are
+    model-imposed.
+\end{description}
+
+\subsection{Forward-Looking Break-Even Analysis}\label{sec:breakeven}
+
+The spanning test of Section~\ref{sec:results} establishes that Bitcoin's
+historical contribution loads on $\alpha$ rather than on covariance
+structure.  This raises an immediate forward-looking question: what
+expected Bitcoin return would justify allocation \emph{going forward},
+once one acknowledges that the realised in-sample mean may not repeat?
+\citet{Smith2019SRR} provides a clean analytical answer.  An asset
+improves a mean--variance portfolio if and only if its Sharpe ratio
+exceeds the existing portfolio's Sharpe ratio scaled by the
+asset--portfolio correlation:
+\begin{equation}
+SR_{BTC} \;>\; SR_{PF}\cdot\rho,
+\label{eq:smith}
+\end{equation}
+which, expanding $SR_{BTC}=(\mu_{BTC}-r_f)/\sigma_{BTC}$, yields the
+break-even expected return
+\begin{equation}
+\mu_{BTC}^{*} \;>\; r_f \;+\; SR_{PF}\cdot\sigma_{BTC}\cdot\rho.
+\label{eq:breakeven}
+\end{equation}
+Equation~\eqref{eq:breakeven} is the marginal condition: the
+$\mu_{BTC}^{*}$ above which \emph{any} infinitesimal allocation improves
+the portfolio.  For a finite allocation $w_{BTC}$, the required return is
+slightly higher; \citet{Smith2019SRR} shows that the optimal weight
+satisfies $w_{BTC}/w_{PF}=(\sigma_{PF}/\sigma_{BTC})\cdot(SRR-\rho)/
+(1-SRR\cdot\rho)$, where $SRR=SR_{BTC}/SR_{PF}$, which we invert to
+recover the $\mu_{BTC}$ that makes $w_{BTC}^{*}=1\%$ optimal.
+
+We adopt forward-looking inputs.  For $\sigma_{BTC}$ we use~55\%, the
+March~2026 option-implied volatility from longer-dated IBIT ETF options,
+which the market prices below the historical realised volatility of~77\%
+and is consistent with the gradual normalisation hypothesis described in
+\citet{HarveyCrypto2022}.  The risk-free rate is the prevailing 3-month
+T-bill yield of~2.15\%.  The portfolio's historical volatility and
+Sharpe ratio over the sample are $\sigma_{PF}=8.5\%$ and $SR_{PF}=0.74$,
+respectively.  Table~\ref{tab:breakeven} reports the implied break-even
+returns; Figure~\ref{fig:breakeven} plots them across the full
+correlation range.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lcc}
+\toprule
+$\rho$(BTC, portfolio) & marginal break-even & at $w_{BTC}=1\%$ \\
+\midrule
+$0.00$           & $\sim 2.2\%$  ($=r_f$) & $\sim 4.8\%$  \\
+$0.20$           & $\sim 10.3\%$         & $\sim 12.8\%$ \\
+$0.31$ (historical) & $\sim 14.8\%$      & $\sim 17.1\%$ \\
+$0.40$           & $\sim 18.4\%$         & $\sim 20.6\%$ \\
+$0.60$           & $\sim 26.6\%$         & $\sim 28.2\%$ \\
+$0.80$           & $\sim 34.7\%$         & $\sim 35.6\%$ \\
+\bottomrule
+\end{tabular}
+\caption{Forward-looking break-even Bitcoin return (\% p.a.) under
+\citet{Smith2019SRR}, assuming $\sigma_{BTC}=55\%$ (March~2026 IBIT
+implied), $r_f=2.15\%$, $\sigma_{PF}=8.5\%$, $SR_{PF}=0.74$.}
+\label{tab:breakeven}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig14_breakeven.png}
+\caption{Forward-looking break-even Bitcoin return as a function of the
+assumed Bitcoin--portfolio correlation, under the
+\citet{Smith2019SRR} condition.  The solid line shows the return
+required to make $w_{BTC}=1\%$ optimal; the dashed line is the marginal
+break-even ($w\!\to\!0$).  Inputs as in Table~\ref{tab:breakeven}.}
+\label{fig:breakeven}
+\end{figure}
+
+Three observations follow.  First, the historical realised Bitcoin return
+of~$\approx 61\%$~p.a.\ (geometric, EUR, 2017--2026) sits well above every
+break-even threshold in Table~\ref{tab:breakeven}, which is the same
+conclusion as our spanning test: the in-sample inclusion case rests on
+return, not on diversification.  Second, the dependence on $\rho$ is
+linear and steep: each $0.10$ rise in correlation lifts the 1\%-weight
+break-even by roughly four percentage points.  Combined with the
+documented rise in equity correlation (Section~\ref{sec:regime}), this
+makes the forward hurdle materially higher than the historical
+$\rho=0.31$ snapshot suggests.  Third, the asymmetric correlation
+behaviour we document (calm $\rho=0.29$ versus stress $\rho=0.42$)
+implies that the relevant $\rho$ for sizing allocations is the
+stress-regime correlation, not the unconditional average---pushing the
+1\%-weight break-even towards $\sim 21\%$~p.a.\ rather than~17\%.
+
+The break-even framework therefore reinforces the paper's central
+position rather than overturning it.  Bitcoin's historical $\alpha$
+satisfies the inclusion criterion comfortably, which is precisely why our
+spanning test rejects; but if forward returns regress towards the
+break-even hurdle and forward correlations drift higher, the case for a
+strategic allocation weakens correspondingly.  This is consistent with
+the practitioner conclusion of \citet{HarveyCrypto2022}: cryptocurrencies
+are better suited to active, return-seeking deployment than to passive
+diversifying allocations.
+
+\subsection{Practical Implications}
+
+The implication for practitioners is straightforward: Bitcoin is
+better deployed as a return-seeking tactical sleeve than as a
+structural diversifier.  A standalone allocation---sized explicitly
+for risk tolerance, managed with a trend or volatility filter, and
+accounted for transparently in the risk budget---delivers comparable
+or superior risk-adjusted performance to the multi-asset approach
+while offering two practical advantages:
+
+First, \emph{risk transparency.}  In a multi-asset portfolio, a 1\%
+Bitcoin weight quietly consumes~3.4\% of the risk budget.  In a
+standalone sleeve, the risk allocation is explicit and controllable.
+
+Second, \emph{regime adaptability.}  A standalone sleeve can be
+reduced or eliminated during adverse conditions (as Portfolio~C2
+demonstrates).  Bitcoin embedded in a strategic allocation continues
+to contribute risk regardless of the regime.
+
+
+% =============================================================================
+%  8.  ROBUSTNESS CHECKS
+% =============================================================================
+\section{Robustness Checks}\label{sec:robustness}
+
+Our findings are stable across the natural sensitivity dimensions.
+Substituting 24-month for 60-month rolling correlation windows leaves
+results qualitatively unchanged; the 24-month BTC--equity correlation
+exhibits even greater instability (range $-0.05$ to $+0.64$),
+strengthening Hypothesis~\ref{hyp:corr}. Varying the stress-regime
+threshold from $\mu - 1.0\sigma$ to $\mu - 2.0\sigma$ alters the number
+of stress months but not the qualitative finding that conditional
+BTC--equity correlations are consistently higher in stress than in
+calm. EWMA decay parameter values $\lambda \in [0.90, 0.97]$ produce
+similar dynamic correlation paths with the key stress-regime spikes
+preserved. Extending the entropy penalty range to $\gamma = 0.10$
+continues the pattern of flat Sharpe and rising diversification ratio.
+Finally, the statistical insignificance of the A-vs-B Sharpe difference
+is robust to alternative bootstrap block sizes (5, 10, 15~months) and
+to 10{,}000 replications.
+
+
+% =============================================================================
+%  9.  CONCLUSION
+% =============================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+This paper provides a contrarian reassessment of Bitcoin's role in
+multi-asset portfolios.  Using monthly data from January~2017 to
+March~2026, we demonstrate that the widely cited diversification
+benefits of Bitcoin are weak in economic magnitude, unstable across
+market regimes, dependent on the optimization framework, and
+statistically insignificant under formal bootstrap inference.
+
+We formalize a three-way distinction between return enhancement,
+in-sample frontier improvement, and robust diversification, and show
+that Bitcoin satisfies the first two in some periods but consistently
+fails the third.  The spanning test rejects at~5\%, but the rejection
+reflects Bitcoin's high alpha, not genuine risk reduction.  A 1\%
+Bitcoin allocation consumes~3.4\% of the risk budget (variance-to-weight
+multiple of~3.44), and BTC--equity correlations rise from~0.29 to~0.42
+during stress regimes---precisely when diversification is most valuable.
+Our findings align with the independent machine-learning evidence of
+\citet{AldridgeDu2025}, who document that the introduction of spot-crypto
+ETFs has tightened the link between crypto and US equity returns,
+materially eroding whatever diversification benefit Bitcoin may have
+offered before institutional integration.
+
+We do not argue that Bitcoin has no role in portfolios.  We argue that
+its role is mis-specified when it is treated as a diversifier.
+Practitioners should deploy Bitcoin as a return-seeking tactical sleeve,
+sized explicitly for risk tolerance and managed with trend or volatility
+filters, rather than embedding it as a structural allocation in a
+multi-asset framework whose risk properties it quietly dominates.
+
+Future research should extend this analysis to other crypto assets
+(particularly Ethereum post-merge), DeFi yield strategies, and
+tokenized real-world assets as the market matures and institutional
+infrastructure develops.
+
+
+% =============================================================================
+%  REFERENCES
+% =============================================================================
+\bibliographystyle{apalike}
+
+\begin{thebibliography}{99}
+
+\bibitem[{Choueifaty and Coignard(2008)}]{ChoueifatyCoignard2008}
+Choueifaty, Y. and Coignard, Y. (2008).
+\newblock Toward maximum diversification.
+\newblock \emph{Journal of Portfolio Management}, 35(1):40--51.
+
+\bibitem[{DeMiguel et~al.(2009)}]{DeMiguelGarlappiUppal2009}
+DeMiguel, V., Garlappi, L., and Uppal, R. (2009).
+\newblock Optimal versus naive diversification: How inefficient is the 1/N
+  portfolio strategy?
+\newblock \emph{Review of Financial Studies}, 22(5):1915--1953.
+
+\bibitem[{Engle and Sheppard(2001)}]{EngleSheppard2001}
+Engle, R. and Sheppard, K. (2001).
+\newblock Theoretical and empirical properties of dynamic conditional
+  correlation multivariate GARCH.
+\newblock \emph{NBER Working Paper No.~8554}.
+
+\bibitem[{Chun and Lee(2025)}]{CryptoFuturesRL}
+Chun, J.~H. and Lee, S.~J. (2025).
+\newblock Cryptocurrency futures portfolio trading system using reinforcement
+  learning.
+\newblock \emph{Applied Sciences}, 15(17):9400.
+
+\bibitem[{Staenly et~al.(2026)}]{GARCHMonteCarloCrypto}
+Staenly, Irsan, M.~Y.~T., and Ginting, J. (2026).
+\newblock Optimal cryptocurrency portfolio construction using GARCH-based
+  Monte Carlo simulation.
+\newblock \emph{BAREKENG: Journal of Mathematics and Its Applications},
+  20(2):1035--1046.
+
+\bibitem[{Zhang(2024)}]{HedgingDiversCrypto}
+Zhang, B. (2024).
+\newblock Hedging and diversification benefits of cryptocurrencies in forex
+  portfolios.
+\newblock \emph{Proceedings of the 3rd International Conference on Financial
+  Technology and Business Analysis}, Advances in Economics, Management and
+  Political Sciences.
+
+\bibitem[{Huberman and Kandel(1987)}]{HubermanKandel1987}
+Huberman, G. and Kandel, S. (1987).
+\newblock Mean-variance spanning.
+\newblock \emph{Journal of Finance}, 42(4):873--888.
+
+\bibitem[{Harvey et~al.(2022)}]{HarveyCrypto2022}
+Harvey, C.~R., Abou~Zeid, T., Draaisma, T., Luk, M., Neville, H., Rzym, A., and
+  Van~Hemert, O. (2022).
+\newblock An investor's guide to crypto.
+\newblock \emph{The Journal of Portfolio Management}, 49(1):146--171.
+
+\bibitem[{Smith(2019)}]{Smith2019SRR}
+Smith, T. (2019).
+\newblock The Sharpe Ratio Ratio.
+\newblock Working paper, RiskyFinance.com.
+\newblock \url{https://riskyfinance.com/wp-content/uploads/2019/07/The_Sharpe_Ratio_Ratio_ThomasSmith-FINAL.pdf}.
+
+\bibitem[{Ledoit and Wolf(2008)}]{LedoitWolf2008}
+Ledoit, O. and Wolf, M. (2008).
+\newblock Robust performance hypothesis testing with the Sharpe ratio.
+\newblock \emph{Journal of Empirical Finance}, 15(5):850--859.
+
+\bibitem[{Markowitz(1952)}]{Markowitz1952}
+Markowitz, H. (1952).
+\newblock Portfolio selection.
+\newblock \emph{Journal of Finance}, 7(1):77--91.
+
+\bibitem[{Meucci(2009)}]{Meucci2009}
+Meucci, A. (2009).
+\newblock Managing diversification.
+\newblock \emph{Risk}, 22(5):74--79.
+
+\bibitem[{\c{S}erban and Vr\^{\i}nceanu(2025)}]{MVEntropyFramework}
+\c{S}erban, F. and Vr\^{\i}nceanu, B.-P. (2025).
+\newblock Mean--variance--entropy framework for cryptocurrency portfolio
+  optimization.
+\newblock \emph{Mathematics}, 13(10):1693.
+
+\bibitem[{\c{S}erban and Vr\^{\i}nceanu(2025b)}]{RobustTsallisEntropy}
+\c{S}erban, F. and Vr\^{\i}nceanu, B.-P. (2025).
+\newblock Robust portfolio optimization in crypto markets using second-order
+  Tsallis entropy and liquidity-aware diversification.
+\newblock \emph{Risks}, 13(9):180.
+
+\bibitem[{Johansson and Boyd(2024)}]{SimpleEffectiveCryptoPortfolio}
+Johansson, K. and Boyd, S. (2024).
+\newblock Simple and effective portfolio construction with crypto assets.
+\newblock \emph{SSRN Working Paper No.~5043017}, Stanford University.
+
+\bibitem[{Goel et~al.(2026)}]{GoelTopological2026}
+Goel, A., Sharma, A., and Kanniainen, J. (2026).
+\newblock Class of topological portfolios: Are they better than classical
+  portfolios?
+\newblock \emph{Financial Innovation}, forthcoming (pre-accepted).
+
+\bibitem[{Luo and Yin(2026)}]{LuoCounterfactual2026}
+Luo, X. and Yin, W. (2026).
+\newblock Counterfactual explanation-based cryptocurrency price prediction.
+\newblock \emph{Entropy}, 28(1):65.
+
+\bibitem[{Magomedov and Fantazzini(2025)}]{MagomedovExchangeClosures2025}
+Magomedov, S. and Fantazzini, D. (2025).
+\newblock Modeling and forecasting the probability of crypto-exchange closures:
+  A forecast combination approach.
+\newblock \emph{Journal of Risk and Financial Management}, 18(2):48.
+
+\bibitem[{Aldridge and Du(2025)}]{AldridgeDu2025}
+Aldridge, I. and Du, W. (2025).
+\newblock Crypto Contagion.
+\newblock Working Paper, ORIE, Financial Engineering, Cornell University,
+  Ithaca, NY. October 20, 2025.
+
+\bibitem[{Eren et~al.(2026)}]{ErenKrohnTodorov2026}
+Eren, E., Krohn, I., and Todorov, K. (2026).
+\newblock Boom and bust of the recent silver and gold rush: the role of
+  leveraged retail investors.
+\newblock \emph{BIS Quarterly Review}, March 2026, Box in ``Markets recalibrate
+  amid shifting currents.''
+
+\bibitem[{Kahneman and Tversky(1979)}]{KahnemanTversky1979}
+Kahneman, D. and Tversky, A. (1979).
+\newblock Prospect theory: An analysis of decision under risk.
+\newblock \emph{Econometrica}, 47(2):263--291.
+
+\bibitem[{Tversky and Kahneman(1992)}]{TverskyKahneman1992}
+Tversky, A. and Kahneman, D. (1992).
+\newblock Advances in prospect theory: Cumulative representation of uncertainty.
+\newblock \emph{Journal of Risk and Uncertainty}, 5(4):297--323.
+
+\bibitem[{Thaler(1985)}]{Thaler1985}
+Thaler, R. (1985).
+\newblock Mental accounting and consumer choice.
+\newblock \emph{Marketing Science}, 4(3):199--214.
+
+\end{thebibliography}
+
+% NOTE: The following citations still require author/journal details from
+% the original papers (not yet uploaded):
+%   - HedgingDiversCrypto
+%   - MVEntropyFramework
+%   - RobustTsallisEntropy
+%   - SimpleEffectiveCryptoPortfolio
+
+
+% =============================================================================
+%  APPENDIX
+% =============================================================================
+\appendix
+
+\section{Volatility Comparison}\label{app:vola}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig6_volatilities.png}
+  \caption{Annualized volatilities by asset class.  Bitcoin's
+           77.0\% annualized volatility is approximately 5.8 times that
+           of equities and 22.8 times that of bonds.}
+  \label{fig:vola}
+\end{figure}
+
+
+\section{Entropy Optimal Weights}\label{app:entropy}
+
+This appendix presents the full mean--variance--entropy sensitivity
+analysis summarised in Section~\ref{sec:entropy}.  Figure~\ref{fig:entropy}
+shows the Sharpe--diversification frontier as the penalty $\gamma$ varies
+over the grid $[0, 0.05]$; Figure~\ref{fig:entweights} shows the
+corresponding evolution of optimal weights; Table~\ref{tab:entropyweights}
+reports the underlying numbers.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig7_entropy_sensitivity.png}
+  \caption{Sharpe ratio and Choueifaty--Coignard diversification ratio as
+           functions of the entropy penalty~$\gamma$.  Diversification
+           rises monotonically; Sharpe remains essentially flat.}
+  \label{fig:entropy}
+\end{figure}
+
+At $\gamma=0$ (standard mean--variance), the optimizer concentrates in
+Bitcoin (weight $\approx 100\%$), exploiting its still-high in-sample
+Sharpe ratio.  As $\gamma$ rises, the entropy penalty forces weight
+dispersion: the diversification ratio increases from~1.00 to~1.03, while
+the Sharpe ratio moves only from~0.98 to~1.01.  The Bitcoin weight
+declines from~100\% to~85.2\%, with the released weight distributed
+primarily to gold (11.1\%) and equities (3.1\%).  The key methodological
+point is that diversification is achieved \emph{only} because the
+penalty term forces it; without the entropy augmentation, the optimizer
+sees no reason to diversify away from Bitcoin.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig9_entropy_weights.png}
+  \caption{Optimal portfolio weights as a function of the entropy
+           penalty~$\gamma$.  Without the penalty, the optimizer
+           concentrates in Bitcoin; weight dispersion is a mechanical
+           consequence of the penalty rather than evidence of intrinsic
+           diversification opportunity.}
+  \label{fig:entweights}
+\end{figure}
+
+Table~\ref{tab:entropyweights} reports the entropy-optimal portfolio
+weights and performance metrics across the full penalty grid.
+
+\begin{table}[H]
+\centering
+\caption{MVE Optimal Weights and Performance by Entropy Penalty~$\gamma$}
+\label{tab:entropyweights}
+\small
+\begin{tabular}{S[round-precision=3] S[round-precision=3] S[round-precision=3]
+                S[round-precision=1] S[round-precision=1]
+                S[round-precision=1] S[round-precision=1]}
+\toprule
+{$\gamma$} & {Sharpe} & {Div.\ Ratio} & {$w_{\text{Eq}}$ (\%)}
+           & {$w_{\text{Bond}}$ (\%)} & {$w_{\text{Gold}}$ (\%)}
+           & {$w_{\text{BTC}}$ (\%)} \\
+\midrule
+0.000 & 0.979 & 1.000 & 0.0 & 0.0 &  0.0 & 100.0 \\
+0.010 & 0.986 & 1.006 & 0.0 & 0.0 &  3.5 &  96.5 \\
+0.020 & 0.992 & 1.011 & 0.2 & 0.0 &  6.4 &  93.4 \\
+0.030 & 0.999 & 1.017 & 1.0 & 0.1 &  8.4 &  90.5 \\
+0.040 & 1.004 & 1.022 & 2.0 & 0.2 &  9.9 &  87.9 \\
+0.050 & 1.007 & 1.026 & 3.1 & 0.6 & 11.1 &  85.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Crisis-Window Detail}\label{app:crisis}
+
+Table~\ref{tab:crisis} reports the within-window returns and Bitcoin
+risk contribution for each of the five named crisis episodes
+summarised in Section~\ref{sec:results}.
+
+\begin{table}[H]
+\centering
+\caption{Crisis-Window Returns and Bitcoin Risk Contribution}
+\label{tab:crisis}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c S[round-precision=1] S[round-precision=1]
+                S[round-precision=1] S[round-precision=1] S[round-precision=2]}
+\toprule
+Crisis & Months & {Eq (\%)} & {Bond (\%)} & {Gold (\%)} & {BTC (\%)} & {BTC RC (\%)} \\
+\midrule
+Crypto Winter 2018        & 12 &  -4.9 &   0.4 &   3.1 & -73.2 &  2.15 \\
+COVID Crash               &  3 & -10.8 &  -1.2 &   7.5 &  -4.3 &  3.86 \\
+China Ban / May 2021      &  3 &   5.1 &   1.1 &   3.8 & -25.9 & 10.25 \\
+LUNA/UST Collapse         &  3 & -10.8 &  -3.8 &  -1.5 & -56.8 &  8.18 \\
+FTX Collapse              &  3 &   0.3 &  -1.5 &   0.6 & -22.1 & -0.02 \\
+\bottomrule
+\end{tabular}}
+\begin{flushleft}
+\footnotesize
+\textit{Note:} BTC RC denotes Bitcoin's percentage share of total
+portfolio risk estimated from the within-window covariance matrix. The
+near-zero value during the FTX window arises because Bitcoin's local
+losses were uncorrelated with contemporaneous equity moves, so its
+marginal variance contribution computed on the within-window covariance
+matrix is close to zero. This is a small-sample artefact of the Euler
+decomposition and does not reverse the full-sample finding
+($\text{VtW} = 3.44$).
+\end{flushleft}
+\end{table}
+
+
+\section{Additional Regime Analysis}\label{app:regime}
+
+In calm regimes ($n=102$ months), Portfolio~B (Multi-Asset + BTC)
+achieves an annualized return of~14.3\% and a Sharpe ratio of~2.14,
+marginally above Portfolio~A's~13.6\% return and~2.11 Sharpe.
+In stress regimes ($n=10$ months), both portfolios suffer deep losses:
+Portfolio~A at $-55.8$\% annualized, Portfolio~B at $-56.2$\%.
+Portfolio~C2 (trend-filtered Bitcoin), by contrast, limits stress-regime
+losses to $-4.0$\% annualized, demonstrating the risk-management
+advantage of a standalone, rule-based allocation.  The inclusion of
+March~2026 as an additional stress month---a month in which global
+equities, bonds, and gold all fell simultaneously---does not
+qualitatively change the regime asymmetry but reinforces the pattern
+that Bitcoin embedded in a multi-asset portfolio continues to consume
+risk budget regardless of macro conditions.
+
+
+\end{document}
